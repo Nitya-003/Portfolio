@@ -111,7 +111,7 @@ const LaptopScene = forwardRef(({}, ref) => {
           rotation-x={-0.256}
           occlude="blending"
         >
-          <iframe src="https://github.com/Nitya-003/Basic-Portfolio" />
+          <iframe src="https://basic-portfolio-chi.vercel.app/" />
         </Html>
       </group>
 

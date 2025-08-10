@@ -1,7 +1,7 @@
-import { Center, Text3D } from '@react-three/drei';
+import { Center, Text3D, Text } from '@react-three/drei';
 import { useLoader } from '@react-three/fiber';
 import * as THREE from "three"
-import React from 'react';
+import React, { Suspense } from 'react';
 
 /**
  * Holds the text for the project description in 3D space.
@@ -34,19 +34,20 @@ function DescriptionText3D({ description, ...props })
         <meshBasicMaterial color={'#FFFFFF'} key={`CenteringBoxMat`} visible={false}  />
         {/* Centered Text within box */}
         <Center key={projectDesc.slice(0, 5)}>
-            <Text3D
-                scale={0.05}
-                curveSegments={5}
-                // Bevel removed to increase proj switching performance
-                height={0.5}
-                lineHeight={0.75}
-                letterSpacing={0}
-                size={1}
-                font="/fonts/Inter_Bold.json"
-            >
-                {projectDesc}
-                <meshMatcapMaterial matcap={textMatcap} />
-            </Text3D>
+            <Suspense fallback={null}>
+                <Text
+                    fontSize={0.055}
+                    color="#ffffff"
+                    anchorX="center"
+                    anchorY="middle"
+                    font="/fonts/anek-bangla-v5-latin-500.woff"
+                    maxWidth={1.2}
+                    lineHeight={1.2}
+                    position={[0, 0, 0]}
+                >
+                    {projectDesc}
+                </Text>
+            </Suspense>
         </Center>
     </mesh>
     );

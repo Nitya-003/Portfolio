@@ -1,7 +1,7 @@
-import { Center, Text3D } from '@react-three/drei';
+import { Center, Text3D, Text } from '@react-three/drei';
 import { useLoader } from '@react-three/fiber';
 import * as THREE from "three";
-import React, { forwardRef, useMemo, useRef } from 'react';
+import React, { forwardRef, useMemo, useRef, Suspense } from 'react';
 
 /**
  * Holds the text for the project title in 3D space.
@@ -46,23 +46,18 @@ const TitleText3D  = forwardRef(({ title, useNormal, useStandard, ...props }, re
             <meshBasicMaterial color={'#FFFFFF'} visible={false} />
             {/* Centered Text within box */}
             <Center key={projectTitle.slice(0, 5)}>
-                <Text3D
-                    scale={ 0.1 }
-                    key={`Textddd`}
-                    curveSegments={32}
-                    bevelEnabled
-                    bevelSize={0.04}
-                    bevelThickness={0.1}
-                    height={0.5}
-                    lineHeight={0.5}
-                    letterSpacing={-0.06}
-                    size={1}
-                    font="/fonts/Inter_Bold.json"
-                >
-                    {projectTitle}
-                {/* Determine the material type based on the parameter */}
-                {useNormal ? <meshNormalMaterial /> : useStandard ? <meshLambertMaterial color={'#D3D3D3'}/> : <meshMatcapMaterial matcap={textMatcap} /> }
-                </Text3D>
+                <Suspense fallback={null}>
+                    <Text
+                        fontSize={useNormal ? 0.10 : 0.09}
+                        color="#ffffff"
+                        anchorX="center"
+                        anchorY="middle"
+                        font="/fonts/anek-bangla-v5-latin-600.woff"
+                        position={[0, 0, 0]}
+                    >
+                        {projectTitle}
+                    </Text>
+                </Suspense>
             </Center>
         </mesh>
     );

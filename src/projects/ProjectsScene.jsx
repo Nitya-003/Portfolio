@@ -401,11 +401,11 @@ const ProjectsScene = forwardRef((_props, ref) => {
               </mesh>
 
               {/* Title 3D Text */}
-              <TitleText3D title={projectTitle} position={[0, 0.35, -0.1]} />
+              <TitleText3D title={projectTitle} position={[0.40, 0.85, -0.2]} />
 
               {/* Description 3D Text */}
               <DescriptionText3D
-                position={[0, 0, -0.25]}
+                position={[0.45, 0.6, 0.55]}
                 description={projectDesc}
               />
 

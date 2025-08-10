@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useGLTF, Text, Html, Float } from "@react-three/drei";
-import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
+import ToggleFocusButton from "../utils/ToggleFocusButton.js";
 import { useThree } from "@react-three/fiber";
 import MagicBox from "./MagicBox";
 import gsap from "gsap";
@@ -119,14 +119,14 @@ const LaptopScene = forwardRef(({}, ref) => {
       <Text
         font={font}
         fontSize={0.75}
-        position={[2.5, 0.5, -0.3]}
+        position={[2.5, 0.1, -0.3]}
         rotation-y={-1}
         rotation-z={0.1}
         maxWidth={2}
         lineHeight={1}
         color="#87ceeb"
       >
-        Eli Parker
+        Nitya Gosain
       </Text>
 
       {/* Tooltip Text */}

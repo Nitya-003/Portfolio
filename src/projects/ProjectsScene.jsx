@@ -1,5 +1,5 @@
 import { handleClick, animateIn, animateOut } from "../utils/Helpers.jsx";
-import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
+import ToggleFocusButton from "../utils/ToggleFocusButton.js";
 import { useFrame, useThree } from "@react-three/fiber";
 import DescriptionText3D from "./DescriptionText3D";
 import { folder, useControls } from "leva";
@@ -38,7 +38,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
 
   // Teeny keyboard model
   const teenyBoardModel = useGLTF(
-    "/models/teenyBoard/cartoon_mini_keyboard.glb"
+    "/models/teenyboard/cartoon_mini_keyboard.glb"
   );
 
   // Plant Model

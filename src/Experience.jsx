@@ -9,10 +9,10 @@ import {
 import { useEffect, useRef, useState } from "react";
 import LaptopScene from "./homepage/LaptopScene";
 import ProjectsScene from "./projects/ProjectsScene";
-import SkillsScene from "./skills/SkillsScene";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import ContactScene from "./contact/ContactScene";
+
 import { useControls } from "leva";
 
 /**
@@ -54,13 +54,13 @@ export default function Experience() {
   const [animating, setAnimating] = useState(false);
 
   // Currently selected page set to start so we can animate in
-  const [currentPageName, setCurrentPageName] = useState("about");
+  const [currentPageName, setCurrentPageName] = useState("home");
 
   // Page refs
-  const about = useRef();
+  const home = useRef();
   const projects = useRef();
-  const skills = useRef();
   const contact = useRef();
+
 
   // Ref for loading plane
   const loadingPlane = useRef();
@@ -83,51 +83,32 @@ export default function Experience() {
 
       // Hide other pages
       // (called three times to make sure all assets are properly loaded and hidden)
-      if (projects.current) {
-        projects.current.toggleOut();
-        projects.current.toggleOut();
-        projects.current.toggleOut();
-      }
+      projects.current.toggleOut();
+      projects.current.toggleOut();
+      projects.current.toggleOut();
 
-      if (skills.current) {
-        skills.current.toggleOut();
-        skills.current.toggleOut();
-        skills.current.toggleOut();
-      }
+      contact.current.toggleOut();
+      contact.current.toggleOut();
+      contact.current.toggleOut();
 
-      if (contact.current) {
-        contact.current.toggleOut();
-        contact.current.toggleOut();
-        contact.current.toggleOut();
-      }
 
-      // Ensure the about scene is visible and properly scaled
-      if (about.current) {
-        about.current.scale.x = 1;
-        about.current.scale.y = 1;
-        about.current.scale.z = 1;
-      }
 
       // Successful load, Animate opacity for fade animation
-      if (loadingPlane.current && loadingPlane.current.material) {
-        gsap.to(loadingPlane.current.material, {
-          duration: 0.75,
-          opacity: 0,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            // Sync values and update camera
-            if (loadingPlane.current && loadingPlane.current.material) {
-              loadingPlane.current.material.needsUpdate = true;
-            }
-            camera.updateProjectionMatrix();
-          },
-          onComplete: () => {
-            // Let program know were finished
-            setLoading(false);
-            setAnimating(false);
-          },
-        });
-      }
+      gsap.to(loadingPlane.current.material, {
+        duration: 0.75,
+        opacity: 0,
+        ease: "power2.inOut",
+        onUpdate: () => {
+          // Sync values and update camera
+          loadingPlane.current.material.needsUpdate = true;
+          camera.updateProjectionMatrix();
+        },
+        onComplete: () => {
+          // Let program know were finished
+          setLoading(false);
+          setAnimating(false);
+        },
+      });
     }
 
     // Call load
@@ -142,27 +123,20 @@ export default function Experience() {
     if (animating) return;
     if (pageName === currentPageName) return;
 
-    console.log('SetPage called with:', pageName);
-    console.log('Current page:', currentPageName);
-    console.log('About ref:', about.current);
-    console.log('Skills ref:', skills.current);
-
     // Set animating
     setAnimating(true);
 
-    // Animate all pages out - with null checks
-    if (about.current && about.current.scale && about.current.scale.x > 0) {
-      about.current.toggleAnimateOut();
+    // Animate all pages out
+    if (home.current.scale.x > 0) {
+      home.current.toggleAnimateOut();
     }
-    if (projects.current && projects.current.scale && projects.current.scale.x > 0) {
+    if (projects.current.scale.x > 0) {
       projects.current.toggleAnimateOut();
     }
-    if (skills.current && skills.current.scale && skills.current.scale.x > 0) {
-      skills.current.toggleAnimateOut();
-    }
-    if (contact.current && contact.current.scale && contact.current.scale.x > 0) {
+    if (contact.current.scale.x > 0) {
       contact.current.toggleAnimateOut();
     }
+
 
     // wait for animation to finish
     await new Promise((r) => setTimeout(r, 500));
@@ -170,15 +144,14 @@ export default function Experience() {
     // Set the current page
     setCurrentPageName(pageName);
 
-    // Animate new page in - with null checks
-    if (pageName === "about" && about.current && about.current.scale && about.current.scale.x === 0)
-      about.current.toggleAnimateOut();
-    if (pageName === "projects" && projects.current && projects.current.scale && projects.current.scale.x === 0)
+    // Animate new page in
+    if (pageName === "home" && home.current.scale.x === 0)
+      home.current.toggleAnimateOut();
+    if (pageName === "projects" && projects.current.scale.x === 0)
       projects.current.toggleAnimateOut();
-    if (pageName === "skills" && skills.current && skills.current.scale && skills.current.scale.x === 0)
-      skills.current.toggleAnimateOut();
-    if (pageName === "contact" && contact.current && contact.current.scale && contact.current.scale.x === 0)
+    if (pageName === "contact" && contact.current.scale.x === 0)
       contact.current.toggleAnimateOut();
+
 
     // wait for animation to finish
     await new Promise((r) => setTimeout(r, 500));
@@ -219,15 +192,14 @@ export default function Experience() {
         }}
       >
         <a
-          onClick={() => SetPage("about")}
+          onClick={() => SetPage("home")}
           style={{
             padding: "10px",
-            color: currentPageName === "about" ? "#87ceeb" : "white",
+            color: currentPageName === "home" ? "#87ceeb" : "white",
             textDecoration: "none",
-            cursor: "pointer",
           }}
         >
-          About
+          HOME
         </a>
         <a
           onClick={() => SetPage("projects")}
@@ -235,21 +207,9 @@ export default function Experience() {
             padding: "10px",
             color: currentPageName === "projects" ? "#87ceeb" : "white",
             textDecoration: "none",
-            cursor: "pointer",
           }}
         >
-          Projects
-        </a>
-        <a
-          onClick={() => SetPage("skills")}
-          style={{
-            padding: "10px",
-            color: currentPageName === "skills" ? "#87ceeb" : "white",
-            textDecoration: "none",
-            cursor: "pointer",
-          }}
-        >
-          Skills
+          PROJECTS
         </a>
         <a
           onClick={() => SetPage("contact")}
@@ -257,11 +217,11 @@ export default function Experience() {
             padding: "10px",
             color: currentPageName === "contact" ? "#87ceeb" : "white",
             textDecoration: "none",
-            cursor: "pointer",
           }}
         >
-          Contact
+          CONTACT
         </a>
+
       </Html>
 
       {/* Controls reflections and lighting */}
@@ -302,21 +262,19 @@ export default function Experience() {
       >
         {/* SCENES */}
 
-        <LaptopScene ref={about} />
+        <LaptopScene ref={home} />
 
         <ProjectsScene ref={projects} />
 
-        <SkillsScene ref={skills} />
-
         <ContactScene ref={contact} />
+
+
       </PresentationControls> : <> 
       <OrbitControls/> 
       
-        <LaptopScene ref={about} />
+        <LaptopScene ref={home} />
 
         <ProjectsScene ref={projects} />
-
-        <SkillsScene ref={skills} />
 
         <ContactScene ref={contact} /> 
       

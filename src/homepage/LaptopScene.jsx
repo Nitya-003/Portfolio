@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useGLTF, Text, Html, Float } from "@react-three/drei";
-import ToggleFocusButton from "../utils/ToggleFocusButton.js";
+import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
 import { useThree } from "@react-three/fiber";
 import MagicBox from "./MagicBox";
 import gsap from "gsap";
@@ -115,11 +115,11 @@ const LaptopScene = forwardRef(({}, ref) => {
         </Html>
       </group>
 
-      {/* ELI PARKER Name Text */}
+      {/* NITYA GOSAIN Name Text */}
       <Text
         font={font}
         fontSize={0.75}
-        position={[2.5, 0.1, -0.3]}
+        position={[2.5, 0.5, -0.3]}
         rotation-y={-1}
         rotation-z={0.1}
         maxWidth={2}

@@ -1,5 +1,5 @@
 import { handleClick, animateIn, animateOut } from "../utils/Helpers.jsx";
-import ToggleFocusButton from "../utils/ToggleFocusButton.js";
+import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
 import { useFrame, useThree } from "@react-three/fiber";
 import DescriptionText3D from "./DescriptionText3D";
 import { folder, useControls } from "leva";
@@ -38,7 +38,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
 
   // Teeny keyboard model
   const teenyBoardModel = useGLTF(
-    "/models/teenyboard/cartoon_mini_keyboard.glb"
+    "/models/teenyBoard/cartoon_mini_keyboard.glb"
   );
 
   // Plant Model
@@ -62,14 +62,14 @@ const ProjectsScene = forwardRef((_props, ref) => {
     {
       name: "CropChain",
       siteReference: "",
-      description: "Enables transparent tracking of Crop Supply Chains using blockchain technology. From farm to fork, Every step in the supply chain is recorded immutably, providing complete traceability.",
+      description: "Enables transparent tracking of Crop Supply Chains using blockchain technology. From farm to fork, every step in the supply chain is recorded immutably, providing complete traceability.",
       github: "https://github.com/Nitya-003/CropChain",
       id: 1,
     },
     {
       name: "InnerHue",
       siteReference: "https://inner-hue.vercel.app/",
-      description: "A beautifully animated emotional wellness platform that helps users explore, visualise and understand their feelings through interactive mood tracking.",
+      description: "A beautifully animated emotional wellness platform that helps users explore, visualize and understand their feelings through interactive mood tracking.",
       github: "https://github.com/Nitya-003/InnerHue",
       id: 2,
     },
@@ -88,7 +88,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
       id: 4,
     },
     {
-      name: "React Site",
+      name: "React Site (Basic Portfolio)",
       siteReference: "https://basic-portfolio-chi.vercel.app/",
       description: "Basic portfolio site built with React.",
       github: "https://github.com/Nitya-003/Basic-Portfolio",
@@ -401,11 +401,11 @@ const ProjectsScene = forwardRef((_props, ref) => {
               </mesh>
 
               {/* Title 3D Text */}
-              <TitleText3D title={projectTitle} position={[0.40, 0.85, -0.2]} />
+              <TitleText3D title={projectTitle} position={[0, 0.35, -0.1]} />
 
               {/* Description 3D Text */}
               <DescriptionText3D
-                position={[0.45, 0.6, 0.55]}
+                position={[0, 0, -0.25]}
                 description={projectDesc}
               />
 

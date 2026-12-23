@@ -1,5 +1,6 @@
 import { useGLTF } from '@react-three/drei';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { assetPath } from '../utils/assetPath.js';
 
 /**
  * Returns a pedestal object in 3D space.
@@ -8,7 +9,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
  */
 function Pedestal({ ...props })
 {   
-    const pedestalModel = useGLTF(`/models/pedestal/pedestal.glb`);
+    const pedestalModel = useGLTF(assetPath('models/pedestal/pedestal.glb'));
     const clonedPedestal = clone(pedestalModel.scene);
 
     return (

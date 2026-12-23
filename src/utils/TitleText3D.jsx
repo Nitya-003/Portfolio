@@ -2,6 +2,7 @@ import { Center, Text3D } from '@react-three/drei';
 import { useLoader } from '@react-three/fiber';
 import * as THREE from "three";
 import React, { forwardRef, useMemo, useRef } from 'react';
+import { assetPath } from './assetPath.js';
 
 /**
  * Holds the text for the project title in 3D space.
@@ -15,7 +16,7 @@ import React, { forwardRef, useMemo, useRef } from 'react';
 const TitleText3D  = forwardRef(({ title, useNormal, useStandard, ...props }, ref) =>
 {   
     // Load 3d text matcap
-    const [textMatcap] = useLoader(THREE.TextureLoader, ['/matcaps/greyClay.png']);
+    const [textMatcap] = useLoader(THREE.TextureLoader, [assetPath('matcaps/greyClay.png')]);
 
     /**
      * Formats the text to fit in the 3D space
@@ -57,7 +58,7 @@ const TitleText3D  = forwardRef(({ title, useNormal, useStandard, ...props }, re
                     lineHeight={0.5}
                     letterSpacing={-0.06}
                     size={1}
-                    font="/fonts/Inter_Bold.json"
+                    font={assetPath('fonts/Inter_Bold.json')}
                 >
                     {projectTitle}
                 {/* Determine the material type based on the parameter */}

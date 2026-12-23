@@ -1,19 +1,38 @@
 import {
   Html,
-  Environment,
   ContactShadows,
   PresentationControls,
   usePerformanceMonitor,
   OrbitControls,
+  useProgress,
 } from "@react-three/drei";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import LaptopScene from "./homepage/LaptopScene";
-import ProjectsScene from "./projects/ProjectsScene";
+import LocalEnvironment from "./utils/LocalEnvironment.jsx";
+import SceneErrorBoundary from "./utils/SceneErrorBoundary.jsx";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import ContactScene from "./contact/ContactScene";
 
 import { useControls } from "leva";
+
+const ProjectsScene = lazy(() => import("./projects/ProjectsScene"));
+const ExperienceScene = lazy(() => import("./experience/ExperienceScene"));
+const ContactScene = lazy(() => import("./contact/ContactScene"));
+
+function LazySceneFallback({ label }) {
+  const { progress } = useProgress();
+  const pct = Math.min(100, Math.max(0, Math.round(progress)));
+  return (
+    <Html center>
+      <div className="loader-container" role="status" aria-live="polite">
+        <div className="loader loader-inline" aria-hidden="true"></div>
+        <div className="loader-text">
+          {label} {pct > 0 ? `${pct}%` : ""}
+        </div>
+      </div>
+    </Html>
+  );
+}
 
 /**
  * Contains the full R3F experience
@@ -55,11 +74,27 @@ export default function Experience() {
 
   // Currently selected page set to start so we can animate in
   const [currentPageName, setCurrentPageName] = useState("home");
+  const activePageRef = useRef("home");
+
+  // Track which lazy scenes have been requested so they stay mounted once loaded
+  const [loadedScenes, setLoadedScenes] = useState({
+    projects: false,
+    experience: false,
+    contact: false,
+  });
 
   // Page refs
   const home = useRef();
   const projects = useRef();
+  const experience = useRef();
   const contact = useRef();
+
+  const pageRefs = {
+    home,
+    projects,
+    experience,
+    contact,
+  };
 
 
   // Ref for loading plane
@@ -78,29 +113,15 @@ export default function Experience() {
       setLoading(true);
       setAnimating(true);
 
-      // Wait a second for pages to load
-      await new Promise((r) => setTimeout(r, 1000));
-
-      // Hide other pages
-      // (called three times to make sure all assets are properly loaded and hidden)
-      projects.current.toggleOut();
-      projects.current.toggleOut();
-      projects.current.toggleOut();
-
-      contact.current.toggleOut();
-      contact.current.toggleOut();
-      contact.current.toggleOut();
-
-
-
-      // Successful load, Animate opacity for fade animation
+      // Successful load, animate opacity for fade-in transition
       gsap.to(loadingPlane.current.material, {
-        duration: 0.75,
+        duration: 0.35,
         opacity: 0,
         ease: "power2.inOut",
         onUpdate: () => {
-          // Sync values and update camera
-          loadingPlane.current.material.needsUpdate = true;
+          if (loadingPlane.current) {
+            loadingPlane.current.material.needsUpdate = true;
+          }
           camera.updateProjectionMatrix();
         },
         onComplete: () => {
@@ -125,18 +146,14 @@ export default function Experience() {
 
     // Set animating
     setAnimating(true);
+    activePageRef.current = pageName;
 
-    // Animate all pages out
-    if (home.current.scale.x > 0) {
-      home.current.toggleAnimateOut();
-    }
-    if (projects.current.scale.x > 0) {
-      projects.current.toggleAnimateOut();
-    }
-    if (contact.current.scale.x > 0) {
-      contact.current.toggleAnimateOut();
-    }
-
+    // Animate all mounted visible pages out
+    Object.values(pageRefs).forEach((pageRef) => {
+      if (pageRef.current && pageRef.current.scale.x > 0) {
+        pageRef.current.toggleAnimateOut();
+      }
+    });
 
     // wait for animation to finish
     await new Promise((r) => setTimeout(r, 500));
@@ -144,14 +161,18 @@ export default function Experience() {
     // Set the current page
     setCurrentPageName(pageName);
 
-    // Animate new page in
-    if (pageName === "home" && home.current.scale.x === 0)
-      home.current.toggleAnimateOut();
-    if (pageName === "projects" && projects.current.scale.x === 0)
-      projects.current.toggleAnimateOut();
-    if (pageName === "contact" && contact.current.scale.x === 0)
-      contact.current.toggleAnimateOut();
+    // If lazy scene isn't mounted yet, trigger mount (its onReady will animate it in)
+    if (pageName !== "home" && !loadedScenes[pageName]) {
+      setLoadedScenes((prev) => ({ ...prev, [pageName]: true }));
+      setAnimating(false);
+      return;
+    }
 
+    // Animate already-mounted page in
+    const targetRef = pageRefs[pageName];
+    if (targetRef?.current && targetRef.current.scale.x === 0) {
+      targetRef.current.toggleAnimateOut();
+    }
 
     // wait for animation to finish
     await new Promise((r) => setTimeout(r, 500));
@@ -159,6 +180,65 @@ export default function Experience() {
     // Set animating
     setAnimating(false);
   }
+
+  const makeOnReady = (pageName, pageRef) => () => {
+    if (
+      activePageRef.current === pageName &&
+      pageRef.current &&
+      pageRef.current.scale.x === 0
+    ) {
+      pageRef.current.toggleAnimateOut();
+    }
+  };
+
+  const renderScenes = () => (
+    <>
+      <LaptopScene
+        ref={home}
+        isSceneLoading={loading}
+        isActive={currentPageName === "home"}
+      />
+
+      {loadedScenes.projects && (
+        <SceneErrorBoundary>
+          <Suspense fallback={<LazySceneFallback label="Loading Projects…" />}>
+            <ProjectsScene
+              ref={projects}
+              startHidden
+              isActive={currentPageName === "projects"}
+              onReady={makeOnReady("projects", projects)}
+            />
+          </Suspense>
+        </SceneErrorBoundary>
+      )}
+
+      {loadedScenes.experience && (
+        <SceneErrorBoundary>
+          <Suspense fallback={<LazySceneFallback label="Loading Experience…" />}>
+            <ExperienceScene
+              ref={experience}
+              startHidden
+              isActive={currentPageName === "experience"}
+              onReady={makeOnReady("experience", experience)}
+            />
+          </Suspense>
+        </SceneErrorBoundary>
+      )}
+
+      {loadedScenes.contact && (
+        <SceneErrorBoundary>
+          <Suspense fallback={<LazySceneFallback label="Loading Contact…" />}>
+            <ContactScene
+              ref={contact}
+              startHidden
+              isActive={currentPageName === "contact"}
+              onReady={makeOnReady("contact", contact)}
+            />
+          </Suspense>
+        </SceneErrorBoundary>
+      )}
+    </>
+  );
 
   /**
    * Allows us to use orbit controls on the debug screen.
@@ -182,50 +262,42 @@ export default function Experience() {
       {/* NavBar */}
       <Html
         center
-        position={[0, 2.4, 0]}
+        position={[0, 2.35, 0]}
         style={{
           display: "flex",
+          flexDirection: "row",
+          flexWrap: "nowrap",
           justifyContent: "center",
-          gap: "10px",
-          padding: "10px",
-          fontFamily: "Anek Bangla, sans-serif",
+          alignItems: "center",
+          width: "max-content",
+          whiteSpace: "nowrap",
         }}
       >
-        <a
-          onClick={() => SetPage("home")}
-          style={{
-            padding: "10px",
-            color: currentPageName === "home" ? "#87ceeb" : "white",
-            textDecoration: "none",
-          }}
-        >
-          HOME
-        </a>
-        <a
-          onClick={() => SetPage("projects")}
-          style={{
-            padding: "10px",
-            color: currentPageName === "projects" ? "#87ceeb" : "white",
-            textDecoration: "none",
-          }}
-        >
-          PROJECTS
-        </a>
-        <a
-          onClick={() => SetPage("contact")}
-          style={{
-            padding: "10px",
-            color: currentPageName === "contact" ? "#87ceeb" : "white",
-            textDecoration: "none",
-          }}
-        >
-          CONTACT
-        </a>
-
+        <nav aria-label="Primary" className="nav-links">
+          {[
+            { id: "home", label: "HOME" },
+            { id: "projects", label: "PROJECTS" },
+            { id: "experience", label: "EXPERIENCE" },
+            { id: "contact", label: "CONTACT" },
+          ].map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className="nav-button"
+              aria-current={currentPageName === id ? "page" : undefined}
+              onClick={() => SetPage(id)}
+              style={{
+                color: currentPageName === id ? "#87ceeb" : "white",
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
       </Html>
 
       {/* Controls reflections and lighting */}
-      <Environment preset="city" />
+      <LocalEnvironment />
 
       {/* Background color */}
       <fog attach="fog" args={["#2d3137", 10, 20]} />
@@ -261,32 +333,21 @@ export default function Experience() {
         snap={{ mass: 4, tension: 400 }}
       >
         {/* SCENES */}
-
-        <LaptopScene ref={home} />
-
-        <ProjectsScene ref={projects} />
-
-        <ContactScene ref={contact} />
-
-
-      </PresentationControls> : <> 
-      <OrbitControls/> 
-      
-        <LaptopScene ref={home} />
-
-        <ProjectsScene ref={projects} />
-
-        <ContactScene ref={contact} /> 
-      
+        {renderScenes()}
+      </PresentationControls> : <>
+      <OrbitControls/>
+        {renderScenes()}
       </>}
 
       {/* Shadows (show if performance allows) */}
       {shadowVis && (
         <ContactShadows
+          key={`shadows-${currentPageName}`}
           position-y={-1.4}
           opacity={0.4}
-          // make shadows static if told to
-          frames={staticShadows ? 1 : Infinity}
+          // Bake shadow cleanly over 30 frames instead of re-blurring infinitely
+          frames={staticShadows ? 1 : 30}
+          resolution={256}
           scale={10}
           blur={2.4}
         />

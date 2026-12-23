@@ -12,15 +12,17 @@ import gsap from "gsap";
  * Here make sure other animations are complete before resolving.
  */
 export async function animateIn(refs) {
-    const animations = refs.map((ref) =>
-      gsap.to(ref.current.scale, {
-        duration: 0.3,
-        x: 1.2,
-        y: 1.2,
-        z: 1.2,
-        ease: "elastic.out(1,0.5)",
-      })
-    );
+    const animations = refs
+      .filter((ref) => ref?.current)
+      .map((ref) =>
+        gsap.to(ref.current.scale, {
+          duration: 0.3,
+          x: 1.2,
+          y: 1.2,
+          z: 1.2,
+          ease: "elastic.out(1,0.5)",
+        })
+      );
     await Promise.all(animations);
   }
   
@@ -32,15 +34,17 @@ export async function animateIn(refs) {
    * Here make sure other animations are complete before resolving.
    */
   export async function animateOut(refs) {
-    const animations = refs.map((ref) =>
-      gsap.to(ref.current.scale, {
-        duration: 0.3,
-        x: 1,
-        y: 1,
-        z: 1,
-        ease: "elastic.out(1,0.5)",
-      })
-    );
+    const animations = refs
+      .filter((ref) => ref?.current)
+      .map((ref) =>
+        gsap.to(ref.current.scale, {
+          duration: 0.3,
+          x: 1,
+          y: 1,
+          z: 1,
+          ease: "elastic.out(1,0.5)",
+        })
+      );
     await Promise.all(animations);
   }
   
@@ -59,8 +63,12 @@ export async function animateIn(refs) {
     // Set the recent click
     setRecentClick(true);
   
-    // Open the site in a new tab
-    window.open(site, "_blank");
+    // Open the site in a new tab safely
+    if (site.startsWith("mailto:")) {
+      window.location.href = site;
+    } else {
+      window.open(site, "_blank", "noopener,noreferrer");
+    }
   
     // wait one quarter second before allowing another click
     await new Promise((r) => setTimeout(r, 250));

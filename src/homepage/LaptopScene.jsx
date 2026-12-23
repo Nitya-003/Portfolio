@@ -1,23 +1,44 @@
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useGLTF, Text, Html, Float } from "@react-three/drei";
 import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
+import { assetPath } from "../utils/assetPath.js";
 import { useThree } from "@react-three/fiber";
 import MagicBox from "./MagicBox";
 import gsap from "gsap";
 
+import { PORTFOLIO_EMBED_URL } from "../utils/constants.js";
+export { PORTFOLIO_EMBED_URL };
+
+useGLTF.setDecoderPath(assetPath("draco/"));
+const MACBOOK_MODEL_PATH = assetPath("models/macbook/macbook_model.gltf");
+
 /**
  * Contains the Laptop scene used in the homepage.
  * @param {Object} props - The properties object.
+ * @param {boolean} [props.isSceneLoading=false] - Whether the parent 3D scene is still loading/fading in.
+ * @param {boolean} [props.isActive=true] - Whether the Home scene is currently active.
  * @param {React.Ref} ref - The ref to be forwarded.
  * @returns {JSX.Element} Laptop scene component.
  */
-const LaptopScene = forwardRef(({}, ref) => {
+const LaptopScene = forwardRef(
+  ({ isSceneLoading = false, isActive = true }, ref) => {
 
   // Font Reference
-  const font = "./fonts/anek-bangla-v5-latin-500.woff";
+  const font = assetPath("fonts/anek-bangla-v5-latin-500.woff");
 
   // State of properties
   const [isAnimating, setIsAnimating] = useState(false);
+
+  // Deferred iframe lifecycle: idle -> loading -> loaded | error
+  const [embedStatus, setEmbedStatus] = useState(
+    isSceneLoading ? "idle" : "loading"
+  );
+
+  useEffect(() => {
+    if (!isSceneLoading) {
+      setEmbedStatus((prev) => (prev === "idle" ? "loading" : prev));
+    }
+  }, [isSceneLoading]);
 
   // Scene reference
   const scene = useRef();
@@ -97,12 +118,12 @@ const LaptopScene = forwardRef(({}, ref) => {
   return (
     <Float rotationIntensity={0.4} ref={scene}>
       
-      {/* Group to contain the laptop and Iframe */}
+      {/* Group to contain the laptop and embedded portfolio screen */}
       <group position-y={-1.2}>
         {/* Laptop Model */}
         <LaptopModel/>
 
-        {/* My React Website */}
+        {/* Embedded Portfolio Screen */}
         <Html
           transform
           wrapperClass="htmlScreen"
@@ -110,8 +131,66 @@ const LaptopScene = forwardRef(({}, ref) => {
           position={[0, 1.52, -1.35]}
           rotation-x={-0.256}
           occlude="blending"
+          pointerEvents={isActive ? "auto" : "none"}
         >
-          <iframe src="https://basic-portfolio-chi.vercel.app/" />
+          <div
+            className="laptop-screen-shell"
+            style={{
+              visibility: isActive ? "visible" : "hidden",
+              pointerEvents: isActive ? "auto" : "none",
+            }}
+          >
+            {isSceneLoading || embedStatus === "idle" ? (
+              <div
+                className="laptop-screen-placeholder"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="laptop-screen-spinner" aria-hidden="true" />
+                <span className="laptop-screen-status">
+                  Preparing portfolio…
+                </span>
+              </div>
+            ) : embedStatus === "error" ? (
+              <section
+                className="laptop-fallback-screen"
+                aria-label="Portfolio fallback"
+              >
+                <h1 className="laptop-about-name">Nitya Gosain</h1>
+                <p className="laptop-about-subtitle">
+                  Computer Science Engineering Student | Full Stack Developer
+                </p>
+                <div className="laptop-fallback-actions">
+                  <a
+                    className="laptop-fallback-button"
+                    href={PORTFOLIO_EMBED_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open my portfolio in a new tab"
+                  >
+                    Open my portfolio ↗
+                  </a>
+                  <button
+                    type="button"
+                    className="laptop-retry-button"
+                    onClick={() => setEmbedStatus("loading")}
+                  >
+                    Retry embed
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <div className="laptop-iframe-wrap">
+                <iframe
+                  src={PORTFOLIO_EMBED_URL}
+                  title="Nitya Gosain – Portfolio"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  onLoad={() => setEmbedStatus("loaded")}
+                  onError={() => setEmbedStatus("error")}
+                />
+              </div>
+            )}
+          </div>
         </Html>
       </group>
 
@@ -139,14 +218,14 @@ const LaptopScene = forwardRef(({}, ref) => {
         lineHeight={1}
         color="#87ceeb"
       >
-        {"Scroll me! →"}
+        {"Scroll me!"}
       </Text>
 
       {/* Button to move closer to/away from the laptop */}
       <ToggleFocusButton position={[0, 1.6, -1.8]} />
 
       {/* Magic box display */}
-      <MagicBox position={[2.8, 1.05, 0]} rotation={[-0.1, 1, 0]} />
+      <MagicBox position={[3.45, 1.38, -0.55]} rotation={[-0.1, 1, 0]} />
     </Float>
   );
 });
@@ -163,7 +242,7 @@ export default LaptopScene;
 */
 export function LaptopModel(props) {
   const group = useRef()
-  const { nodes, materials } = useGLTF('https://threejs-journey.com/resources/models/macbook_model.gltf')
+  const { nodes, materials } = useGLTF(MACBOOK_MODEL_PATH)
   return (
     <group ref={group} {...props} dispose={null}>
     <group position={[0, 0.52, 0,]} scale={[0.1, 0.1, 0.1,]} >
@@ -228,4 +307,4 @@ export function LaptopModel(props) {
   )
 }
 
-useGLTF.preload('https://threejs-journey.com/resources/models/macbook_model.gltf')
+useGLTF.preload(MACBOOK_MODEL_PATH)

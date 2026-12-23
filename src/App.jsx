@@ -1,95 +1,39 @@
-import { Html, PerformanceMonitor } from "@react-three/drei";
-import { Suspense, useEffect, useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { isMobile } from "react-device-detect";
-import { Canvas } from "@react-three/fiber";
-import Experience from "./Experience.jsx";
-import { Leva, useControls } from "leva";
-import round from "lodash.round";
-import { Perf } from "r3f-perf";
-import React from "react";
+import { PORTFOLIO_EMBED_URL } from "./utils/constants.js";
 import "./style.css";
+
+const DesktopCanvas = lazy(() => import("./DesktopCanvas.jsx"));
 
 /**
  * Main application component that renders either a mobile warning screen or the 3D experience.
  *
- * - If the user is on a mobile device, it shows a warning message and provides options to either continue to the 3D experience or redirect to a mobile-friendly portfolio.
- * - If the user is on a desktop, it renders the 3D experience with optional performance monitoring and debug controls.
- *
  * @returns {JSX.Element} The rendered application component.
  */
 export default function App() {
-  /**
-   * Define whether we're in debug mode or not
-   */
-  const [isDebug, setDebug] = useState(window.location.hash !== "#debug");
-
-  /**
-   * Define current pixel range
-   */
-  const [dpr, setDpr] = useState(1);
-
-  /**
-   * Update debug mode if it changes
-   */
-  useEffect(() => {
-    const handleHashChange = () => {
-      setDebug(window.location.hash !== "#debug");
-    };
-
-    window.addEventListener("hashchange", handleHashChange);
-
-    return () => {
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, []);
-
-  /**
-   * Controls whether the mobile experience goes to the 3d experience.
-   */
   const [continueTo3D, setContinueTo3D] = useState(false);
 
-  /**
-   * Allows the r3f perf to be toggleable.
-   */
-  const { showPerf } = useControls('General', { showPerf: false }, {collapsed: true});
-
-  // Mobile experience
   if (isMobile && !continueTo3D) {
     return <MobileExperience setContinueTo3D={setContinueTo3D} />;
   }
 
-  // Regular Desktop experience
-  else {
-    return (
-      <>
-        {/* Show debug controls if #debug is at the end of the url */}
-        {isDebug && <Leva hidden={isDebug} />}
-        <Canvas
-          className="r3f"
-          camera={{
-            fov: 45,
-            near: 0.1,
-            far: 20,
-            dpr: dpr,
-            position: [-3, 1.5, 6],
-          }}
-        >
-          {/* Performance monitor to reduce DPR and turn off ContactShadows for users with low performance */}
-
-          {/* Trigger loading screen until loading finishes */}
-          <Suspense fallback={<LoadingScreen />}>
-            <PerformanceMonitor
-              onChange={({ factor }) => setDpr(round(0.5 + 1.5 * factor, 1))}
-            >
-              <Experience />
-            </PerformanceMonitor>
-          </Suspense>
-          {/* Show performance if it's enabled by the user */}
-          {showPerf && <Perf position="top-left" />}
-        </Canvas>
-      </>
-    );
-  }
+  return (
+    <Suspense
+      fallback={
+        <main className="portfolio-main">
+          <h1 className="sr-only">
+            Nitya Gosain — Computer Science Engineering Student and Full Stack Developer
+          </h1>
+          <div className="loader-container loader-fullscreen" role="status" aria-live="polite">
+            <div className="loader loader-inline" aria-hidden="true" />
+            <div className="loader-text">Loading 3D portfolio…</div>
+          </div>
+        </main>
+      }
+    >
+      <DesktopCanvas />
+    </Suspense>
+  );
 }
 
 /**
@@ -98,7 +42,7 @@ export default function App() {
  * @returns A mobile experience component.
  */
 const MobileExperience = ({ setContinueTo3D }) => (
-  <div
+  <main
     className="mobile-screen"
     style={{
       display: "flex",
@@ -107,43 +51,31 @@ const MobileExperience = ({ setContinueTo3D }) => (
       justifyContent: "center",
     }}
   >
-    <Leva hidden />
-    <h3>
+    <h1 className="mobile-notice">
       Notice: This is an interactive 3D experience
       <br />
-      which isn't optimized for mobile devices, <br />
-      do you still want to continue? <br />
+      which isn&apos;t optimized for mobile devices.
       <br />
-      Redirect will take you to
-      <br />a mobile friendly portfolio.
-    </h3>
-    <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+      <br />
+      Would you like to open this 3D site
+      <br />
+      or switch to the embedded mobile-friendly portfolio?
+    </h1>
+    <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "10px", marginTop: "10px" }}>
       <button
+        type="button"
         className="button-1"
-        role="button"
         onClick={() => setContinueTo3D(true)}
       >
-        Continue
+        Open 3D Portfolio
       </button>
       <button
+        type="button"
         className="button-1"
-        role="button"
-        onClick={() =>
-          (window.location.href = "https://basic-portfolio-chi.vercel.app/")
-        }
+        onClick={() => (window.location.href = PORTFOLIO_EMBED_URL)}
       >
-        Redirect
+        Open Embedded Portfolio
       </button>
     </div>
-  </div>
-);
-
-/**
- * Displays a loading screen
- * @returns the loading screen
- */
-const LoadingScreen = () => (
-  <Html>
-    <div className="loader"></div>
-  </Html>
+  </main>
 );

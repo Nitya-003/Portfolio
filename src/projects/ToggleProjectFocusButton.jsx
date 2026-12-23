@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Group } from 'three';
 import gsap from 'gsap';
 import { Text } from '@react-three/drei';
+import { assetPath } from '../utils/assetPath.js';
 
 /**
  * Generates a button that allows the user to toggle between two views
@@ -98,14 +99,14 @@ export default function ToggleProjectFocusButton({ ...props })
             </mesh>
             {/* Text */}
             <Text
-                font="./fonts/anek-bangla-v5-latin-500.woff"
+                font={assetPath('fonts/anek-bangla-v5-latin-500.woff')}
                 fontSize={0.1}
                 position={ [0, -0.25, 0] }
                 maxWidth={2}
                 lineHeight={1}
                 color="#87ceeb"
             >
-               ⌃ Click to Focus ⌃
+               Click to Focus
             </Text>
         </Group>
     );

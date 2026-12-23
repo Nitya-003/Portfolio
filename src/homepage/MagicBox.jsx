@@ -1,6 +1,8 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF, Edges, MeshPortalMaterial, Environment } from '@react-three/drei'
+import { useGLTF, Edges, MeshPortalMaterial } from '@react-three/drei'
+import { assetPath } from '../utils/assetPath.js'
+import LocalEnvironment from '../utils/LocalEnvironment.jsx'
 
 /**
  * MagicBox component renders a 3D box with various geometries on its sides.
@@ -26,7 +28,7 @@ export default function MagicBox({ position, rotation }) {
         <boxGeometry args={[2, 2, 2]} />
         <Edges />
         <Side rotation={[0, Math.PI, 0]} bg="lightblue" index={1}>
-          <torusKnotGeometry args={[0.55, 0.2, 128, 32]} />
+          <torusKnotGeometry args={[0.55, 0.2, 64, 16]} />
         </Side>
         <Side rotation={[0, -Math.PI / 2, 0]} bg="indianred" index={4}>
           <icosahedronGeometry />
@@ -63,7 +65,7 @@ export default function MagicBox({ position, rotation }) {
  */
 function Side({ rotation = [0, 0, 0], bg = '#f0f0f0', children, index }) {
     const mesh = useRef()
-    const { nodes } = useGLTF('/aobox-transformed.glb')
+    const { nodes } = useGLTF(assetPath('aobox-transformed.glb'))
     useFrame((state, delta) => {
       mesh.current.rotation.x = mesh.current.rotation.y += delta
     })
@@ -71,7 +73,7 @@ function Side({ rotation = [0, 0, 0], bg = '#f0f0f0', children, index }) {
       <MeshPortalMaterial attach={`material-${index}`}>
         {/** Everything in here is inside the portal and isolated from the canvas */}
         <ambientLight intensity={0.5} />
-        <Environment preset="city" />
+        <LocalEnvironment resolution={32} />
         {/** A box with baked AO */}
         <mesh castShadow receiveShadow rotation={rotation} geometry={nodes.Cube.geometry}>
           <meshStandardMaterial aoMapIntensity={1} aoMap={nodes.Cube.material.aoMap} color={bg} />

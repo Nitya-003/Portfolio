@@ -1,10 +1,11 @@
 import { handleClick, animateIn, animateOut } from "../utils/Helpers.jsx";
 import ToggleFocusButton from "../utils/ToggleFocusButton.jsx";
 import { useFrame, useThree } from "@react-three/fiber";
-import DescriptionText3D from "./DescriptionText3D";
 import { folder, useControls } from "leva";
 import TitleText3D from "../utils/TitleText3D.jsx";
-import Logo from "../contact/Logo.jsx"; 
+import Logo from "../contact/Logo.jsx";
+import LocalEnvironment from "../utils/LocalEnvironment.jsx";
+import { assetPath } from "../utils/assetPath.js";
 import * as THREE from "three";
 import gsap from "gsap";
 import React, {
@@ -15,37 +16,100 @@ import React, {
   useState,
 } from "react";
 import {
-  Environment,
   Float,
   MeshPortalMaterial,
   Text,
   useGLTF,
 } from "@react-three/drei";
 
+const PROJECTS = [
+  {
+    id: 1,
+    name: "Careerz",
+    github: "https://github.com/Nitya-003/Careerz",
+    siteReference: "",
+    summary:
+      "Career-discovery app suggesting paths from skills, interests, education & experience with match scores, progress tracking & saved roles.",
+    tech: "React 18, TypeScript, Vite, Tailwind, Node, Express 5, SQLite (better-sqlite3), JWT + HTTP-only cookies, bcrypt",
+  },
+  {
+    id: 2,
+    name: "Legal-Ease",
+    github: "https://github.com/Nitya-003/Legal-Ease",
+    siteReference: "",
+    summary:
+      "AI platform that simplifies legal docs, flags financial/privacy/contract risks, masks PII, answers Q&A & exports PDF/DOCX/TXT reports.",
+    tech: "Next.js 14, React 18, TypeScript, Tailwind v4, Radix UI, Prisma, SQLite, OpenAI + Anthropic Claude (Vercel AI SDK), pdf-lib, docx",
+  },
+  {
+    id: 3,
+    name: "Task-Pilot",
+    github: "https://github.com/Nitya-003/Task-Pilot",
+    siteReference: "",
+    summary:
+      "Explainable AI desktop agent automating file & folder management with DAG planning, dry-run, destructive-action approvals & sandboxing.",
+    tech: "React 18, TypeScript, Vite 6, Tailwind 3, Python 3.11+, FastAPI, NetworkX, SQLAlchemy, OpenAI/Gemini/Ollama",
+  },
+  {
+    id: 4,
+    name: "Crude-Flow",
+    github: "https://github.com/Nitya-003/Crude-Flow",
+    siteReference: "",
+    summary:
+      "Simulated real-time crude-oil supply-chain dashboard tracking tankers & chokepoints, detecting anomalies & forecasting congestion.",
+    tech: "React 19, TypeScript, Vite 8, Tailwind 4, FastAPI, WebSockets, scikit-learn (Isolation Forest, Ridge), pandas, NumPy",
+  },
+  {
+    id: 5,
+    name: "CropChain",
+    github: "https://github.com/Nitya-003/CropChain",
+    siteReference: "",
+    summary:
+      "Blockchain farm-to-consumer traceability with QR verification, role dashboards, auctions, IoT spoilage alerts & an AI chatbot.",
+    tech: "Next.js 16, React 19, React Native/Expo, Node, Express, MongoDB, Redis/BullMQ, Solidity/Hardhat, Ethers.js, Gemini, Flask, Docker, AWS, Terraform",
+  },
+  {
+    id: 6,
+    name: "Share-It",
+    github: "https://github.com/Nitya-003/Share-It",
+    siteReference: "",
+    summary:
+      "Secure file-sharing app with expiring password links, AES-256 encryption, audit logs & analytics (Civora Nexus internship).",
+    tech: "React 18, TypeScript, Vite, Tailwind, Node, Express, MongoDB, JWT, bcrypt, Multer, Helmet, Docker",
+  },
+];
+
 /**
- * Contains the Laptop scene used in the homepage.
+ * Contains the Projects scene.
  * @param {Object} props - The properties object.
+ * @param {boolean} [props.startHidden=false] - Whether the scene starts scaled to 0 when lazy-mounted.
+ * @param {Function} [props.onReady] - Callback invoked once the scene mounts with its ref populated.
  * @param {React.Ref} ref - The ref to be forwarded.
- * @returns {JSX.Element} Laptop scene component.
+ * @returns {JSX.Element} Projects scene component.
  */
-const ProjectsScene = forwardRef((_props, ref) => {
+const ProjectsScene = forwardRef(
+  ({ startHidden = false, isActive = true, onReady }, ref) => {
   /*
    * Imports
    */
 
   // Computer model
-  const monitorModel = useGLTF(`/models/computer_monitor_lowpoly/monitor.glb`);
+  const monitorModel = useGLTF(
+    assetPath("models/computer_monitor_lowpoly/monitor.glb")
+  );
 
   // Teeny keyboard model
   const teenyBoardModel = useGLTF(
-    "/models/teenyBoard/cartoon_mini_keyboard.glb"
+    assetPath("models/teenyboard/cartoon_mini_keyboard.glb")
   );
 
   // Plant Model
-  const plantModel = useGLTF("models/plant/low_poly_style_plant.glb");
+  const plantModel = useGLTF(
+    assetPath("models/plant/low_poly_style_plant.glb")
+  );
 
   // Box model
-  const { nodes } = useGLTF("/aobox-transformed.glb");
+  const { nodes } = useGLTF(assetPath("aobox-transformed.glb"));
 
   // Object color palette
   const [colorPalette] = useState([
@@ -57,51 +121,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
     "#9c4724",
   ]);
 
-  // store projects here
-  const [projects] = useState([
-    {
-      name: "CropChain",
-      siteReference: "",
-      description: "Enables transparent tracking of Crop Supply Chains using blockchain technology. From farm to fork, every step in the supply chain is recorded immutably, providing complete traceability.",
-      github: "https://github.com/Nitya-003/CropChain",
-      id: 1,
-    },
-    {
-      name: "InnerHue",
-      siteReference: "https://inner-hue.vercel.app/",
-      description: "A beautifully animated emotional wellness platform that helps users explore, visualize and understand their feelings through interactive mood tracking.",
-      github: "https://github.com/Nitya-003/InnerHue",
-      id: 2,
-    },
-    {
-      name: "Shade",
-      siteReference: "",
-      description: "An Immersive E-Commerce Site.",
-      github: "https://github.com/Nitya-003/Shade",
-      id: 3,
-    },
-    {
-      name: "Careerz",
-      siteReference: "https://careerz.vercel.app/",
-      description: "An AI powered Career Mapping Tool.",
-      github: "https://github.com/Nitya-003/Careerz",
-      id: 4,
-    },
-    {
-      name: "React Site (Basic Portfolio)",
-      siteReference: "https://basic-portfolio-chi.vercel.app/",
-      description: "Basic portfolio site built with React.",
-      github: "https://github.com/Nitya-003/Basic-Portfolio",
-      id: 5,
-    },
-    {
-      name: "Harry Potter Quote Generator",
-      siteReference: "https://harry-potter-quote-generator-orcin.vercel.app/",
-      description: "A basic quote generator for HP Fam.",
-      github: "https://github.com/Nitya-003/Harry-Potter-Quote-Generator",
-      id: 6,
-    },
-  ]);
+  const projects = PROJECTS;
 
   // State of properties
   const [isAnimating, setIsAnimating] = useState(false);
@@ -145,6 +165,12 @@ const ProjectsScene = forwardRef((_props, ref) => {
       ToggleNoAnimation(scene, isAnimating, setIsAnimating);
     },
   }));
+
+  useEffect(() => {
+    if (typeof onReady === "function") {
+      onReady();
+    }
+  }, []);
 
   /*
    * Leva controls
@@ -228,8 +254,8 @@ const ProjectsScene = forwardRef((_props, ref) => {
   const [projectButtonCooldown, setProjectButtonCooldown] = useState(false);
 
   /**
-   * Sets the project number to the given project number, with checks to make sure it doesn't go out of bounds
-   * @param {*} number the proj number to set
+   * Sets the project number to the given project number, wrapping cleanly across all projects.
+   * @param {number} number - Target project index.
    */
   async function setProjNum(number) {
     // Button is on a cooldown if this is true
@@ -238,16 +264,8 @@ const ProjectsScene = forwardRef((_props, ref) => {
     // Make sure the buttons cant be spammed
     setProjectButtonCooldown(true);
 
-    const min = 0;
     const max = projects.length;
-
-    // Format number for infinite scrolling of projects
-    let formattedNumber = number % max;
-
-    // Wrap around number if it's below 0
-    if (formattedNumber === -1) {
-      formattedNumber = max - 1;
-    }
+    const formattedNumber = ((number % max) + max) % max;
 
     // Set number
     setProjectNumber(formattedNumber);
@@ -264,49 +282,31 @@ const ProjectsScene = forwardRef((_props, ref) => {
    */
 
   const [projectNumber, setProjectNumber] = useState(0);
-  const [projectTitle, setProjTitle] = useState(
-    projects[projectNumber].name
-  );
-  const [projectDesc, setProjDesc] = useState(
-    projects[projectNumber].description
-  );
-  const [projectSite, setProjSite] = useState(
-    projects[projectNumber].siteReference
-  );
-  const [projectGitHub, setProjGitHub] = useState(
-    projects[projectNumber].github
-  );
+  const currentProject = projects[projectNumber] || projects[0];
+  const projectTitle = currentProject.name;
+  const projectSummary = currentProject.summary;
+  const projectTech = currentProject.tech;
+  const projectSite = currentProject.siteReference;
+  const projectGitHub = currentProject.github;
 
-  // Update them when the project number changes
+  const githubPositionX =
+    projectGitHub !== "" && projectSite !== "" ? -0.3 : 0;
+  const sitePositionX =
+    projectGitHub !== "" && projectSite !== "" ? 0.3 : 0;
+
+  // Allow Left/Right arrow keys to cycle projects when Projects scene is active
   useEffect(() => {
-    setProjTitle(projects[projectNumber].name);
-    setProjDesc(projects[projectNumber].description);
-    setProjSite(projects[projectNumber].siteReference);
-    setProjGitHub(projects[projectNumber].github);
-  }, [projectNumber]);
-
-  // Site and Github positions, here to center the icon if the other icon doesn't exist
-  const [githubPositionX, setGithubPositionX] = useState(-0.3);
-  const [sitePositionX, setSitePositionX] = useState(0.3);
-
-  // UseEffect to update the positions of the logos whenever they change
-
-  /* This is a separate useEffect because it doesn't detect properly
-   * when grouped with above useEffect, or when using
-   * projectNumber as the effect change value
-   */
-  useEffect(() => {
-    // Update logo positions based on the presence of the other model
-    if (projectGitHub !== "" && projectSite !== "") {
-      setGithubPositionX(-0.3);
-      setSitePositionX(0.3);
-    } else if (projectGitHub !== "") {
-      setGithubPositionX(0);
-    } else if (projectSite !== "") {
-      setSitePositionX(0);
-    }
-    // If neither are here do nothing, positions of objects that aren't visible don't matter
-  }, [projectGitHub]);
+    if (!isActive) return;
+    const onKeyDown = (e) => {
+      if (e.key === "ArrowLeft") {
+        setProjNum(projectNumber - 1);
+      } else if (e.key === "ArrowRight") {
+        setProjNum(projectNumber + 1);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isActive, projectNumber, projectButtonCooldown]);
 
   // Tracks if a component was clicked recently, prevents spamming
   const [recentClick, setrecentClick] = useState(false);
@@ -343,8 +343,8 @@ const ProjectsScene = forwardRef((_props, ref) => {
     <group
       key={"FullProjectScene"}
       ref={scene}
-      scale={2}
-      visible={true}
+      scale={startHidden ? 0 : 2}
+      visible={!startHidden}
       position={[sp_x, sp_y, sp_z]}
       rotation={[sr_x, Math.PI - sr_y, sr_z]}
     >
@@ -370,7 +370,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
 
               {/* Portal lighting */}
               <ambientLight intensity={0.5} key={`monitorPortalAmbLi`} />
-              <Environment preset="city" key={`monitorPortalEnv`} />
+              <LocalEnvironment resolution={32} key={`monitorPortalEnv`} />
 
               {/** Inner box */}
               <mesh
@@ -403,11 +403,34 @@ const ProjectsScene = forwardRef((_props, ref) => {
               {/* Title 3D Text */}
               <TitleText3D title={projectTitle} position={[0, 0.35, -0.1]} />
 
-              {/* Description 3D Text */}
-              <DescriptionText3D
-                position={[0, 0, -0.25]}
-                description={projectDesc}
-              />
+              {/* Centered 2-line Summary & Tech List */}
+              <group position={[0, 0.14, -0.22]}>
+                <Text
+                  font={assetPath("fonts/anek-bangla-v5-latin-500.woff")}
+                  fontSize={0.044}
+                  lineHeight={1.25}
+                  maxWidth={1.32}
+                  textAlign="center"
+                  anchorX="center"
+                  anchorY="top"
+                  color="#ffffff"
+                >
+                  {projectSummary}
+                </Text>
+                <Text
+                  font={assetPath("fonts/anek-bangla-v5-latin-500.woff")}
+                  fontSize={0.034}
+                  lineHeight={1.2}
+                  maxWidth={1.32}
+                  position={[0, -0.19, 0]}
+                  textAlign="center"
+                  anchorX="center"
+                  anchorY="top"
+                  color="#bae6fd"
+                >
+                  {`Tech: ${projectTech}`}
+                </Text>
+              </group>
 
               {/* Arrows to toggle between projects */}
               <TitleText3D
@@ -434,28 +457,29 @@ const ProjectsScene = forwardRef((_props, ref) => {
               />
 
               {/* GitHub reference link (only appears if there's a reference) */}
-              <Logo 
+              <Logo
                 ref={githubLogoRef}
                 key={`githubRef`}
-                kind="github" 
+                kind="github"
                 position={[githubPositionX, -0.35, -0.2]}
-                rotation={[0,Math.PI / 2,0]}
+                rotation={[0, Math.PI / 2, 0]}
                 scale={0.3}
                 visible={projectGitHub !== ""}
                 onClick={() => handleClick(projectGitHub, recentClick, setrecentClick)}
               />
 
               {/* Site reference link (only appears if there's a reference) */}
-              <Logo 
-                ref={siteLogoRef}
-                key={`siteref`}
-                kind="website" 
-                position={[sitePositionX, -0.35, -0.2]}
-                rotation={[0,Math.PI / 2,0]}
-                scale={0.3}
-                visible={projectSite !== ""}
-                onClick={() => handleClick(projectSite, recentClick, setrecentClick)}
-              />
+              {projectSite !== "" && (
+                <Logo
+                  ref={siteLogoRef}
+                  key={`siteref`}
+                  kind="website"
+                  position={[sitePositionX, -0.35, -0.2]}
+                  rotation={[0, Math.PI / 2, 0]}
+                  scale={0.3}
+                  onClick={() => handleClick(projectSite, recentClick, setrecentClick)}
+                />
+              )}
 
             </MeshPortalMaterial>
           </mesh>
@@ -463,7 +487,7 @@ const ProjectsScene = forwardRef((_props, ref) => {
 
         {/* Projects title */}
         <Text
-          font={"./fonts/anek-bangla-v5-latin-600.woff"}
+          font={assetPath("fonts/anek-bangla-v5-latin-600.woff")}
           fontSize={0.3}
           position={[1.4, 0.5, 0.4]}
           rotation-y={-1}

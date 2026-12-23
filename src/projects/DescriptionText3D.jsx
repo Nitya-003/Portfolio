@@ -2,6 +2,7 @@ import { Center, Text3D } from '@react-three/drei';
 import { useLoader } from '@react-three/fiber';
 import * as THREE from "three"
 import React from 'react';
+import { assetPath } from '../utils/assetPath.js';
 
 /**
  * Holds the text for the project description in 3D space.
@@ -12,7 +13,7 @@ import React from 'react';
 function DescriptionText3D({ description, ...props })
 {   
     // Load 3d text matcap
-    const [textMatcap] = useLoader(THREE.TextureLoader, ['/matcaps/greyClay.png'])
+    const [textMatcap] = useLoader(THREE.TextureLoader, [assetPath('matcaps/greyClay.png')])
 
     /**
      * Formats the text to fit in the 3D space
@@ -42,7 +43,7 @@ function DescriptionText3D({ description, ...props })
                 lineHeight={0.75}
                 letterSpacing={0}
                 size={1}
-                font="/fonts/Inter_Bold.json"
+                font={assetPath('fonts/Inter_Bold.json')}
             >
                 {projectDesc}
                 <meshMatcapMaterial matcap={textMatcap} />

@@ -4,30 +4,30 @@ import restart from 'vite-plugin-restart'
 
 export default {
     root: 'src/',
+    base: './',
     publicDir: '../public/',
     plugins:
-    [
-        // Restart server on static/public file change
-        restart({ restart: [ '../public/**', ] }),
+        [
+            // Restart server on static/public file change
+            restart({ restart: ['../public/**',] }),
 
-        // React support
-        react(),
+            // React support
+            react(),
 
-        // .js file support as if it was JSX
-        {
-            name: 'load+transform-js-files-as-jsx',
-            async transform(code, id)
+            // .js file support as if it was JSX
             {
-                if (!id.match(/src\/.*\.js$/))
-                    return null
+                name: 'load+transform-js-files-as-jsx',
+                async transform(code, id) {
+                    if (!id.match(/src\/.*\.js$/))
+                        return null
 
-                return transformWithEsbuild(code, id, {
-                    loader: 'jsx',
-                    jsx: 'automatic',
-                });
+                    return transformWithEsbuild(code, id, {
+                        loader: 'jsx',
+                        jsx: 'automatic',
+                    });
+                },
             },
-        },
-    ],
+        ],
     server:
     {
         host: true, // Open to local network and display URL
@@ -35,8 +35,8 @@ export default {
     },
     build:
     {
-        outDir: '../dist', // Output in the dist/ folder
+        outDir: '../docs', // Output in the docs/ folder
         emptyOutDir: true, // Empty the folder first
-        sourcemap: true // Add sourcemap
+        sourcemap: false // Omit large source maps from production build
     },
 }

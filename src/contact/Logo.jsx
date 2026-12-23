@@ -1,84 +1,87 @@
-import { useGLTF } from '@react-three/drei';
-import { forwardRef, useRef } from 'react';
-import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { useGLTF } from "@react-three/drei";
+import { forwardRef, useImperativeHandle, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { assetPath } from "../utils/assetPath.js";
+
+const LOGO_ROTATIONS = {
+  email: [0, -Math.PI / 2, 0],
+  github: [Math.PI / 2, 0, Math.PI / 2],
+  website: [Math.PI / 2, 0, Math.PI / 2],
+  linkedin: [Math.PI / 2, 0, Math.PI / 2],
+};
+
+const TARGET_LOGO_SIZE = 0.75;
 
 /**
- * Returns a logo object in 3D space.
- * @param {*} props Additional properties passed to the component, which are applied to the mesh.
- * @returns A 3d logo object component.
+ * Returns a normalized 3D logo object centered and scaled to fit its 1x1x1 interaction bounds.
+ * @param {Object} props - Component props including `kind`.
+ * @param {React.Ref} ref - Forwarded ref to the outer group.
+ * @returns {JSX.Element} 3D logo component.
  */
-const Logo = forwardRef(({ kind, ...props }, ref) => {  
+const Logo = forwardRef(({ kind, ...props }, ref) => {
+  const logoKind = kind || "linkedin";
 
-    /**
-     * State for the logo kind
-     */
-    const logoKind = kind || 'linkedin';
-    let logoPath;
+  let logoPath;
+  if (logoKind === "github") {
+    logoPath = assetPath("models/socialMediaIcons/github.glb");
+  } else if (logoKind === "email") {
+    logoPath = assetPath("models/socialMediaIcons/email.glb");
+  } else if (logoKind === "website") {
+    logoPath = assetPath("models/socialMediaIcons/website-icon/source/website.glb");
+  } else {
+    logoPath = assetPath("models/socialMediaIcons/linkedin.glb");
+  }
 
-    if (logoKind === 'github') {
-        logoPath = '/models/socialMediaIcons/github.glb';
-    } else if (logoKind === 'email') {
-        logoPath = '/models/socialMediaIcons/email.glb';
-    } else if (logoKind === 'website') {
-        logoPath = "models/socialMediaIcons/website-icon/source/website.glb";
-    } else {
-        logoPath = '/models/socialMediaIcons/linkedin.glb';
-    }
-    
-    // Model file
-    const logoModel = useGLTF(logoPath);
-    let clonedLogo;
+  const logoModel = useGLTF(logoPath);
 
-    // Clone the model
-    if (logoKind === 'email') {
-        clonedLogo = clone(logoModel.scene.children[0].children[0].children[0].children[0]);
-    } else {
-        clonedLogo = clone(logoModel.scene.children[0]);
-    }
+  const normalizedLogo = useMemo(() => {
+    const sourceNode =
+      logoKind === "email"
+        ? logoModel.scene.children[0].children[0].children[0].children[0]
+        : logoModel.scene.children[0];
 
-    // Set logo position and rotation
-    clonedLogo.position.set(0, 0, 0);
-    clonedLogo.rotation.set(Math.PI / 2, 0, Math.PI / 2);
+    const cloned = clone(sourceNode);
+    const [rx, ry, rz] = LOGO_ROTATIONS[logoKind] || LOGO_ROTATIONS.linkedin;
 
-    // Set the object's scale
-    if (logoKind === 'github') 
-    {
-        clonedLogo.scale.set(10, 10, 10);
-    } else if (logoKind === 'email') 
-    {
-        // Set logo position
-        clonedLogo.position.set(0, -0.1, 0);
+    cloned.position.set(0, 0, 0);
+    cloned.rotation.set(rx, ry, rz);
+    cloned.scale.set(1, 1, 1);
+    cloned.updateMatrixWorld(true);
 
-        // Scale and Rotation
-        clonedLogo.scale.set(0.03, 0.03, 0.03);
-        clonedLogo.rotation.set(0, -Math.PI / 2, 0);
-    } else if (logoKind === 'website') {
+    // Measure actual bounding box so quantized/scaled GLBs fit uniformly inside 1x1x1
+    const box = new THREE.Box3().setFromObject(cloned);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
 
-        // Website logo
-        clonedLogo.scale.set(0.035, 0.035, 0.035);
-        clonedLogo.position.set(0.15, 0, 0);
-    } else {
-        // LinkedIn logo
-        clonedLogo.scale.set(0.3, 0.3, 0.3);
-    }
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const uniformScale = TARGET_LOGO_SIZE / maxDim;
 
-    // Attach the ref
-    const groupRef = useRef();
-    if(ref)
-    {
-        ref.current = groupRef.current;
-    }
+    cloned.scale.setScalar(uniformScale);
+    cloned.position.set(
+      -center.x * uniformScale,
+      -center.y * uniformScale,
+      -center.z * uniformScale
+    );
 
-    return (
-        <group {...props} ref={groupRef}>
-            {/* Box the size of the logo so we can figure out hover without using complex geom */}
-            <mesh>
-                <boxGeometry args={[1, 1, 1]} />
-                <meshBasicMaterial color={'#FFFFFF'} visible={false} />
-            </mesh>
-            <primitive object={clonedLogo}/>
-        </group>
-    )
-})
+    return cloned;
+  }, [logoKind, logoModel]);
+
+  const groupRef = useRef();
+  useImperativeHandle(ref, () => groupRef.current);
+
+  return (
+    <group {...props} ref={groupRef}>
+      {/* Box the size of the logo so we can figure out hover without using complex geom */}
+      <mesh>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial color={"#FFFFFF"} visible={false} />
+      </mesh>
+      <primitive object={normalizedLogo} />
+    </group>
+  );
+});
 
 export default Logo;
